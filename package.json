@@ -1,0 +1,1 @@
+{"name":"vivere-pm","private":true,"version":"0.1.0","scripts":{"sync":"npm run build && cap sync","build":"node build.cjs","native":"npm run build && cap add android && cap add ios"},"dependencies":{"@capacitor/android":"8.7.1","@capacitor/cli":"8.7.1","@capacitor/core":"8.7.1","@capacitor/ios":"8.7.1"}}

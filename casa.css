@@ -1,0 +1,17 @@
+body{padding:env(safe-area-inset-top) 0 calc(94px + env(safe-area-inset-bottom))}
+.owner nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;box-shadow:0 -4px 28px #10383612;padding:8px max(2%,(100% - 760px)/2) calc(8px + env(safe-area-inset-bottom));gap:0}
+.owner nav button{border:0;margin:0;font-size:12px;padding:7px 0;border-radius:16px}
+nav svg{display:block;margin:auto auto 3px;width:22px;height:22px}
+.owner main{padding-top:18px}.welcome{background-position:center;position:relative;isolation:isolate;overflow:hidden;padding:44px 5%}.welcome:before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#002f2ecc,transparent 90%);z-index:-1}
+.welcome h1{max-width:15ch}.welcome em{color:#bbf6eb}.welcome p{max-width:none}
+.dashboard{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin-top:12px}.dashboard>div{min-width:0}
+.health{display:grid;grid-template-columns:1fr 1fr;gap:12px 6px;margin:20px 0}.health span{display:flex;align-items:center;font-size:14px;gap:7px}.health b{color:#087565;background:#dcf6ed;border-radius:50%;text-align:center;min-width:22px}
+.event{display:flex;align-items:center;text-align:left;gap:14px;width:100%;border:0;border-bottom:1px solid #e4eee9;border-radius:0;padding:14px 0}
+.thumb{width:75px;height:62px;border-radius:12px;flex-shrink:0}.event small{display:block;margin-bottom:4px}.event span{flex:1}
+.cover{height:210px;border-radius:16px;margin:16px 0}
+.avatar{display:grid;place-items:center;background:#13534f;color:#fff;border-radius:50%;width:48px;height:48px;font:20px Georgia}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dates input{min-width:0;padding:10px 4px;font-size:16px}.dates label{min-width:0}
+.pending{background:#fff1d9}.bubble{overflow-wrap:anywhere;border-radius:16px;background:#def5ef;padding:14px;white-space:pre-wrap}
+@media(max-width:790px){.dashboard{display:block}.card{padding:17px;margin:14px 0}.item .pic{margin:-17px -17px 18px}.welcome{padding:66px 20px 20px}.welcome h1{font-size:35px}.owner main{padding-top:12px}.owner nav button{font-size:11px}.row button{font-size:13px;padding:10px 12px}input,textarea{font-size:16px}}
+@media(max-width:365px){.dates,.health{grid-template-columns:1fr}}
+.welcome h1{text-wrap:balance}.welcome small{text-shadow:0 1px 5px #012823}.welcome:before{background:linear-gradient(90deg,#053c3866,transparent),linear-gradient(0deg,#002f2ecc,transparent)}
