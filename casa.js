@@ -26,9 +26,20 @@ function sendLocal(e){
  const x=m.querySelector('textarea').value.trim()
  if(x){(data.messages??=[]).push(x);save();chat()}
 }
-function stay(e){
- e.preventDefault()
- data.arrive=$('#inDate').value;data.leave=$('#outDate').value;data.date=data.arrive;save();go(1)
+function stay(){
+ const a=$('#inDate'),d=$('#outDate'),error=$('#stayError')
+ let message=''
+ if(a.validity.badInput||d.validity.badInput)message='Completa la data oppure cancella il campo.'
+ else if(d.value&&!a.value)message='Indica anche la data di arrivo oppure cancella la partenza.'
+ else if(a.value&&a.value<today())message='Scegli una data di arrivo da oggi in poi.'
+ else if(d.value&&d.value<a.value)message='La partenza non può precedere l’arrivo.'
+ error.textContent=message
+ if(message)return
+ if(a.value||data.arrive){
+  if(a.value||data.date===data.arrive)data.date=a.value
+  data.arrive=a.value;data.leave=d.value;save()
+ }
+ go(1)
 }
 function home(){
  const n=data.orders.filter(o=>!o.status).length
@@ -41,10 +52,10 @@ function home(){
  ${toolsHome()}<div class="dashboard"><div>
  <article class="card"><small>Keep Live · 12 dicembre</small><h3>Come sta la tua casa?</h3>
  ${health()}<div class="row">${btn('Report settimanale','report(0)')}${btn('Report mensile','report(3)')}</div></article>
- <form class="card mint" onsubmit="stay(event)"><small>Fatti coccolare</small><h3>Quando torni a casa?</h3><p>Indicaci le date e scegli cosa trovare al tuo arrivo.</p>
- <div class="dates"><label>Arrivo<input id="inDate" required type="date" min="${today()}" value="${arrival}" onchange="document.getElementById('outDate').min=this.value"></label>
- <label>Partenza<input id="outDate" required type="date" min="${arrival||today()}" value="${arrival?data.leave:''}"></label></div>
- <button class="primary">Salva e scegli le coccole →</button></form></div>
+ <article class="card mint"><small>Fatti coccolare</small><h3>Quando torni a casa?</h3><p>Puoi scegliere subito le coccole e indicare le date più avanti.</p>
+ <div class="dates"><label>Arrivo<input id="inDate" type="date" min="${today()}" value="${arrival}" onchange="document.getElementById('outDate').min=this.value"></label>
+ <label>Partenza<input id="outDate" type="date" min="${arrival||today()}" value="${arrival?data.leave:''}"></label></div>
+ <div id="stayError" role="alert" style="color:#873228;margin-bottom:10px"></div><button type="button" class="primary" onclick="stay()">Salva e scegli le coccole →</button></article></div>
  <div><article class="card"><small>Dicembre 2026</small><h3>Il diario della tua casa</h3>
  ${events.map(([d,title,img],i)=>`<button class="event" onclick="report(${i})"><i class="thumb ${img}"></i><span><small>${d}</small>${title}</span>›</button>`).join('')}</article>
  <article class="card row"><div class="row"><div class="avatar">G</div><div><small>La tua referente</small><h3>Giulia</h3></div></div>${btn('Scrivimi','chat()')}</article></div></div>`
@@ -115,7 +126,8 @@ function extra(){
 function agenda(){
  const rows=events.map(([d,n],i)=>({date:'2026-'+(i===3?'11':'12')+'-'+d.split(' ')[0].padStart(2,'0'),n,i}))
  for(const date of ['2026-12-19','2026-12-26'])rows.push({date,n:'Visita Keep Live prevista'})
- if(data.arrive)rows.push({date:data.arrive,n:'Il tuo arrivo'},{date:data.leave,n:'Partenza'})
+ if(data.arrive)rows.push({date:data.arrive,n:'Il tuo arrivo'})
+ if(data.leave)rows.push({date:data.leave,n:'Partenza'})
  for(const o of data.orders)rows.push({date:o.date,n:o.items.map(x=>x.name).join(', ')+' · '+states[o.status],order:true})
  return rows.sort((a,b)=>a.date.localeCompare(b.date))
 }
@@ -158,6 +170,6 @@ function prepareShop(){
 }
 function shopIntro(){
  return `<div class="hero boutique"><small>${placeName()}</small><h2>Fatti coccolare</h2><p>Tu scegli cosa trovare al rientro.<br>Al resto pensiamo noi.</p></div>
- ${data.arrive>=today()?'<p class="badge">Soggiorno dal '+pretty(data.arrive)+' al '+pretty(data.leave)+'</p>':''}
+ ${data.arrive>=today()?'<p class="badge">'+(data.leave?'Soggiorno dal '+pretty(data.arrive)+' al '+pretty(data.leave):'Arrivo il '+pretty(data.arrive))+'</p>':''}
  <p class="shopnote">Prodotti e prezzi di esempio. Scegli la data nel carrello. Prepariamo il tuo ordine dopo il pagamento.</p>`
 }
