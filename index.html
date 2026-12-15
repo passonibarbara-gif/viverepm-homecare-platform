@@ -8,7 +8,7 @@
 <dialog id="modal"></dialog>
 <script src="casa.js"></script><script>
 const $=q=>document.querySelector(q),v=$('#view'),m=$('#modal'),key=placeKey(),money=n=>(n/100).toLocaleString('it-IT',{style:'currency',currency:'EUR'}),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const cats=['Tutto','Vivere Sicilia','Spesa','Servizi'],states=['In attesa di pagamento','Pagamento confermato','In lavorazione','Completato']
+const cats=['Tutto','Sapori di Sicilia','La tua spesa','Bentornato a casa','Piccole coccole'],states=['In attesa di pagamento','Pagamento confermato','In lavorazione','Completato']
 const fresh=()=>({items:[['Buongiorno Sicilia','Marmellata, caffè, biscotti alle mandorle, cornetti e arance.',2900,1],['Aperitivo al tramonto','Olive, caponata, grissini e mandorle.',3400,1],['Latte fresco','1 litro',210,2],['Caffè macinato','250 g',520,2],['Preparazione terrazzo','Riordino degli arredi e cura delle piante.',2500,3],['Pulizia prima del rientro','Pulizia degli ambienti e aerazione.',8500,3]].map(([name,desc,price,cat])=>({name,desc,price,cat,partner:'',live:true})),cart:{},orders:[],date:''})
 let data=fresh()
 try{data=JSON.parse(localStorage.getItem(placeKey()))||data}catch{}
@@ -19,16 +19,32 @@ function go(i){page=i;filter=0;render();scrollTo(0,0)}
 $('#role').onchange=e=>{role=e.target.selectedIndex;go(0)}
 function qty(i,d){const n=(data.cart[i]||0)+d;if(n>0&&n<=99&&data.items[i].live)data.cart[i]=n;if(n===0)delete data.cart[i];save();render()}
 const controls=i=>data.cart[i]?'<div>'+btn('−','qty('+i+',-1)')+' '+data.cart[i]+' '+btn('+','qty('+i+',1)')+'</div>':btn('+ Aggiungi','qty('+i+',1)','primary')
-function catalog(edit=false,featured=false){return '<div class="filters">'+cats.map((x,i)=>btn(x,'filter='+i+';render()',filter===i?'on':'')).join('')+'</div><div class="grid">'+data.items.map((p,i)=>featured&&p.cat!==1||!edit&&!p.live||filter&&filter!==p.cat?'':'<div class="card item"><div class="pic '+(i===4?'photo':i===5?'clean':i>5?'terrace':'')+'" style="'+(i<4?'background-size:200% 320%;background-position:'+(i%2*100)+'% '+(i<2?14:86)+'%':'')+'"></div><small>'+cats[p.cat]+(!p.live?' · Nascosto':'')+'</small><h3>'+esc(p.name)+'</h3><p>'+esc(p.desc)+(p.partner?'<br>'+esc(p.partner):'')+'</p><div class="row"><b class="cost">'+money(p.price)+'</b>'+(edit?btn('Modifica','editItem('+i+')'):controls(i))+'</div></div>').join('')+'</div>'}
+function catalog(edit=false){
+ const buttons=[0,3,2,1,4].map(i=>btn(cats[i],'filter='+i+';render()',filter===i?'on':'')).join('')
+ const groups=(filter?[filter]:[3,2,1,4]).map(c=>{
+ const cards=data.items.map((p,i)=>{
+ if(p.cat!==c||(!edit&&!p.live))return ''
+ const pic=p.pic??[0,1,2,3,4,5][i]??4
+ const crop=pic>=6?pic-6:pic
+ const style=pic<4?'background-size:200% 320%;background-position:'+(crop%2*100)+'% '+(crop<2?14:86)+'%':pic>=6?'background-position:'+(crop%2*100)+'% '+(crop<2?0:100)+'%':''
+ return `<article class="card item"><div class="pic ${pic===4?'photo':pic===5?'clean':pic>=6?'collection':''}" style="${style}"></div>
+ <small>${esc(p.partner)||cats[c]}${p.live?'':' · Nascosto'}</small><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p>
+ <div class="row"><b class="cost">${money(p.price)}</b>${edit?btn('Modifica','editItem('+i+')'):controls(i)}</div></article>`
+ }).join('')
+ return cards?'<h3 class="groupTitle">'+cats[c]+'</h3><div class="grid stock">'+cards+'</div>':''
+ }).join('')
+ return '<div class="filters">'+buttons+'</div>'+(groups||'<p>Nessun prodotto disponibile in questa categoria.</p>')
+}
 function editItem(i){
 const p=data.items[i]||{name:'',desc:'',partner:'',price:0,live:false,cat:1}
 m.innerHTML='<form><h3>Catalogo</h3><label>Nome<input required maxlength="70" value="'+esc(p.name)+'"></label><label>Composizione o descrizione<textarea required>'+esc(p.desc)+'</textarea></label><label>Produttore o fornitore<input value="'+esc(p.partner)+'"></label><label>Prezzo in euro<input type="number" step=".01" min=".01" required value="'+p.price/100+'"></label><select>'+cats.slice(1).map((c,j)=>'<option '+(p.cat===j+1?'selected':'')+'>'+c+'</option>').join('')+'</select><label><input type="checkbox" '+(p.live?'checked':'')+'> Visibile nello shop</label><p>Le modifiche rimuovono la voce dal carrello aperto. Gli ordini già creati restano invariati.</p><button class="primary">Salva</button> <button type="button" onclick="m.close()">Annulla</button></form>'
-m.querySelector('form').onsubmit=e=>{e.preventDefault();const a=e.target.elements;data.items[i]={name:a[0].value,desc:a[1].value,partner:a[2].value,price:Math.round(a[3].value*100),cat:a[4].selectedIndex+1,live:a[5].checked};delete data.cart[i];filter=0;m.close();save();render()};m.showModal()}
+m.querySelector('form').onsubmit=e=>{e.preventDefault();const a=e.target.elements;data.items[i]={pic:p.pic,name:a[0].value,desc:a[1].value,partner:a[2].value,price:Math.round(a[3].value*100),cat:a[4].selectedIndex+1,live:a[5].checked};delete data.cart[i];filter=0;m.close();save();render()};m.showModal()}
 function checkout(e){e.preventDefault();if(role||!count())return;data.orders.unshift({id:data.orders.length+1,items:lines(),date:data.date,arrival:data.arrive,departure:data.leave,status:0,done:[]});data.cart={};save();go(2)}
 function next(id,s){let o=data.orders.find(x=>x.id===id);if(!o||o.status!==s||role!==[0,1,2][s]||s===2&&o.done.length!==o.items.length)return;o.status++;save();render()}
 function tick(id,i){let o=data.orders.find(x=>x.id===id);if(role!==2||o.status!==2)return;o.done=o.done.includes(i)?o.done.filter(x=>x!==i):[...o.done,i];save();render()}
 function orders(){const list=data.orders.filter(o=>role!==2||o.status>=2);return list.map(o=>'<article class="card"><div class="row"><small>Ordine '+o.id+' · '+(o.date?pretty(o.date):'Data da concordare')+'</small><span class="badge">'+states[o.status]+'</span></div><h3>'+placeName()+'</h3>'+o.items.map((p,i)=>'<div class="line">'+(role===2&&o.status===2?'<input type="checkbox" aria-label="Eseguito" '+(o.done.includes(i)?'checked':'')+' onchange="tick('+o.id+','+i+')"> ':'')+p.q+' × '+esc(p.name)+(role===2?'':' · '+money(p.price*p.q))+'<br>'+esc(p.desc)+' '+esc(p.partner)+'</div>').join('')+'<p>'+(role===2&&o.status===2?'Spunta ogni voce dopo la consegna o il servizio.':'Totale '+money(sum(o.items)))+'</p>'+(o.status===3?'✓ Ordine concluso':role===o.status?btn(['Simula pagamento riuscito','Assegna all’operatore','Completa ordine'][role],'next('+o.id+','+role+')','primary'):'<span>'+['Attività bloccate fino al pagamento.','In attesa di assegnazione.','Attività assegnate.'][o.status]+'</span>')+'</article>').join('')||'<div class="card">Nessun ordine '+(role===2?'assegnato.':'da mostrare.')+'</div>'}
 function render(){
+prepareShop()
 setPlace()
 let tabs=[['La mia casa','Fatti coccolare','I miei ordini','Carrello · '+count()],['Gestione ordini','Catalogo e partner'],['Attività assegnate']][role]
 document.body.classList.toggle('owner',!role)
@@ -36,7 +52,7 @@ $('nav').innerHTML=!role?ownerNav():tabs.map((x,i)=>btn(x,'go('+i+')',page===i?'
 let title='<small>'+placeName()+'</small><h2>'+tabs[page]+'</h2>'
 if(role){v.innerHTML=title+(role===1&&!page&&data.decision?'<article class="card"><small>Tenda del terrazzo</small><p>'+esc(data.decision)+'</p></article>':'')+(page?btn('+ Nuova voce','editItem(data.items.length)','primary')+catalog(true):orders());return}
 if(page===0)v.innerHTML=home()
-if(page===1)v.innerHTML=title+(data.arrive>=today()?'<p class="badge">Soggiorno dal '+pretty(data.arrive)+' al '+pretty(data.leave)+'</p>':'')+'<p>Prezzi e composizioni di esempio. Gli extra partono solo dopo il pagamento.</p>'+catalog()+btn('Vai al carrello · '+money(sum(lines())),'go(3)','primary')
+if(page===1)v.innerHTML=shopIntro()+catalog()+(count()?'<div class="basket">'+btn('Vai al carrello · '+money(sum(lines())),'go(3)','primary')+'</div>':'')
 if(page===2)v.innerHTML=title+orders()
 if(page===3)v.innerHTML=title+(count()?'<div class="card">'+lines().map(p=>'<div class="line row"><b>'+esc(p.name)+'</b>'+controls(p.id)+money(p.price*p.q)+'</div>').join('')+'<form onsubmit="checkout(event)"><label>Data richiesta per la consegna e i servizi<input type="date" required min="'+new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'})+'" value="'+data.date+'" onchange="data.date=this.value;save()"></label><h3>Totale '+money(sum(lines()))+'</h3><p>Ordine dimostrativo. Per sbloccare gli extra dovrai simulare il pagamento nella pagina successiva.</p><button class="primary">Crea ordine →</button></form></div>':btn('Vai allo shop','go(1)'))
 }

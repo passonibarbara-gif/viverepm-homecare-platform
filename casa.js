@@ -143,3 +143,21 @@ function archive(){
 function detailsHome(){
  panel('Scheda casa',`<h3>${placeName()}</h3><p>${place?'Appartamento · 2 camere · 4 posti letto':'Villa · 3 camere · 6 posti letto'}</p><small>Documenti dimostrativi</small><details><summary>Incarico Keep Live</summary>Visite settimanali e riepilogo mensile. Gli interventi extra richiedono approvazione e pagamento.</details><details><summary>Ultimo verbale di visita</summary>${events[0][3]} ${btn('Apri report','report(0)')}</details><h3>Utenze</h3><p>Luce · Attiva · ${place?'3':'6'} kW</p><p>Acqua · Attiva · Lettura del 12 dicembre, ${place?112:264} m³</p>`)
 }
+function prepareShop(){
+ if(data.shopVersion)return
+ data.items[1].cat=4
+ const add=[
+ ['Letti pronti e biancheria','Un letto matrimoniale preparato e due set di asciugamani.',3200,3,7],
+ ['Pane al sesamo','Una pagnotta da 500 g.',340,2,8],
+ ['Arance di Sicilia','Un sacchetto da 1 kg.',380,2,9],
+ ['La dispensa siciliana','Pane al sesamo, caponata e un vasetto di olive per due persone.',2400,1,8],
+ ['Fiori freschi','Un mazzo di fiori di stagione in un vaso di casa.',2800,4,6],
+ ['Colazione per due','Due cornetti, succo di arancia e biscotti alle mandorle.',1800,4,0]]
+ for(const [name,desc,price,cat,pic] of add)data.items.push({name,desc,price,cat,pic,partner:'',live:true})
+ data.shopVersion=1;save()
+}
+function shopIntro(){
+ return `<div class="hero boutique"><small>${placeName()}</small><h2>Fatti coccolare</h2><p>Tu scegli cosa trovare al rientro.<br>Al resto pensiamo noi.</p></div>
+ ${data.arrive>=today()?'<p class="badge">Soggiorno dal '+pretty(data.arrive)+' al '+pretty(data.leave)+'</p>':''}
+ <p class="shopnote">Prodotti e prezzi di esempio. Scegli la data nel carrello. Prepariamo il tuo ordine dopo il pagamento.</p>`
+}
