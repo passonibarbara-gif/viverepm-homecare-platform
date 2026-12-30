@@ -1,4 +1,7 @@
-# Vivere PM per i proprietari
-Demo locale. Il sito alla radice conserva i tre ruoli. Il pacchetto mobile mostra solo il proprietario. La separazione delle schermate non fornisce autenticazione.
-Con Node 22 o successivo eseguire npm ci e poi npm run native una volta per generare i progetti Capacitor Android e iOS. Per aggiornare le risorse usare npm run sync. Aprire con npx cap open android oppure npx cap open ios su macOS con Xcode.
-Identificativo provvisorio it.viverepm.proprietari. Prima della distribuzione confermare il bundle ID, predisporre icone, autenticazione, autorizzazioni lato server, dati reali, messaggistica, pagamenti, privacy e firma. Conservare nel controllo versione le personalizzazioni native quando si avvia la fase di rilascio, togliendo le cartelle native dalle esclusioni.
+# Vivere PM — app unica (demo)
+
+La pagina alla radice e il pacchetto Capacitor mostrano tutti e tre i profili (proprietario, operatore, admin). L'accesso è dimostrativo; il browser non fornisce autenticazione né isolamento reale dei dati. Non utilizzare per clienti reali.
+
+Con Node 22 o successivo eseguire `npm ci` e `npm run native` una sola volta per generare i progetti Capacitor Android e iOS. Per aggiornare le risorse usare `npm run sync`; `npm run build` copia la demo autosufficiente in `www/index.html`. Aprire con `npx cap open android` oppure `npx cap open ios` su macOS con Xcode.
+
+Identificativo provvisorio `it.viverepm.proprietari`. Prima della distribuzione confermare il bundle ID e predisporre autenticazione reale (ruoli sul server, password temporanea e MFA admin), storage sicuro, biometria nativa, push Firebase, foto e documenti, traduzione con approvazione, gestione bonifici, privacy e firma. Il pacchetto attuale è solo un prototipo.
