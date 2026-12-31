@@ -1,16 +1,19 @@
-name: APK Vivere PM Demo
+name: APK Vivere PM Premium
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
       - '.github/workflows/build-android-demo.yml'
+      - 'app-mobile-premium.html'
+      - 'prepare-android-premium.cjs'
+      - 'build.cjs'
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,12 +31,14 @@ jobs:
           java-version: '21'
       - name: Install dependencies
         run: npm ci
-      - name: Prepare demo mobile
+      - name: Prepare Premium mobile
         run: |
-          node -e "const fs=require('fs'); const c=JSON.parse(fs.readFileSync('capacitor.config.json','utf8')); c.appId='it.viverepm.demo'; c.appName='Vivere PM Demo'; fs.writeFileSync('capacitor.config.json',JSON.stringify(c));"
+          node -e "const fs=require('fs'); const c=JSON.parse(fs.readFileSync('capacitor.config.json','utf8')); c.appId='it.viverepm.demo'; c.appName='Vivere PM'; fs.writeFileSync('capacitor.config.json',JSON.stringify(c));"
           npm run build
+          cmp app-mobile-premium.html www/index.html
           npx cap add android
           npx cap sync android
+          node prepare-android-premium.cjs
       - name: Build debug APK
         working-directory: android
         run: |
@@ -42,13 +47,17 @@ jobs:
       - name: Verify and name APK
         run: |
           mkdir -p output
-          cp android/app/build/outputs/apk/debug/app-debug.apk output/Vivere-PM-Demo.apk
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose output/Vivere-PM-Demo.apk
-          sha256sum output/Vivere-PM-Demo.apk > output/SHA256SUMS.txt
-      - name: Upload demo APK
+          apk=output/Vivere-PM-Premium.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$apk" | tee output/SIGNATURE.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$apk" > output/PACKAGE.txt
+          grep -q "name='it.viverepm.demo'" output/PACKAGE.txt
+          unzip -p "$apk" assets/public/index.html | cmp app-mobile-premium.html -
+          sha256sum "$apk" > output/SHA256SUMS.txt
+      - name: Upload Premium APK
         uses: actions/upload-artifact@v4
         with:
-          name: Vivere-PM-Demo-Android
+          name: Vivere-PM-Premium-Android
           path: output/
           if-no-files-found: error
           retention-days: 7
