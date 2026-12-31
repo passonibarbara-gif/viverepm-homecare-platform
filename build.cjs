@@ -1,4 +1,4 @@
 const fs = require('node:fs');
-// Demo unificata autosufficiente: non rimuovere i profili.
+// La versione web (index.html) resta indipendente dall'app mobile.
 fs.mkdirSync('www', { recursive: true });
-fs.copyFileSync('index.html', 'www/index.html');
+fs.copyFileSync('app-mobile-premium.html', 'www/index.html');
